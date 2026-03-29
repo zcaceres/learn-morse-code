@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morse Code Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080b16;
+  --surface: #0e1222;
+  --surface2: #151928;
+  --border: #1a1f35;
+  --text: #f0ece2;
+  --text2: #5a5e72;
+  --text3: #3d4155;
+  --gold: #e2c87e;
+  --gold-dim: #1c1a10;
+  --gold-dark: #c9a84c;
+  --green: #34d399;
+  --red: #f87171;
+  --blue: #4a6fa5;
+  --teal: #3d8b6e;
+  --radius: 14px;
+}
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  line-height: 1.5;
+}
+#app {
+  width: 100%;
+  max-width: 600px;
+}
+button {
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: none;
+  font-size: 1rem;
+  border-radius: var(--radius);
+  transition: transform 0.1s, background 0.2s, opacity 0.2s;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.3; cursor: not-allowed; }
+input {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus { border-color: var(--gold); }
+
+/* ── Utility ── */
+.screen { display: none; }
+.screen.active { display: block; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: var(--bg);
+  font-weight: 600;
+  padding: 14px 28px;
+  font-size: 1rem;
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--gold), #edd99a); }
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  padding: 12px 24px;
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--surface2); border-color: #252a3e; }
+.btn-small {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+}
+.back-btn {
+  background: none;
+  color: var(--text3);
+  padding: 8px 0;
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+.back-btn:hover { color: var(--text2); }
+
+/* ── Dashboard ── */
+.dash-header {
+  text-align: center;
+  margin: 24px 0 6px;
+}
+.dash-header .morse-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.dash-header .morse-icon .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.dash-header .morse-icon .dash { width: 24px; height: 4px; border-radius: 2px; background: var(--gold); }
+.dash-header h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.dash-subtitle {
+  color: var(--text2);
+  font-size: 0.85rem;
+  margin-top: 6px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.hero-morse {
+  text-align: center;
+  margin: 20px 0;
+  min-height: 24px;
+}
+.section-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text2);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.progress-section {
+  margin: 24px 0 0;
+}
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.progress-label .lesson-num {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.progress-label .lesson-num span { color: var(--text3); }
+.progress-bar {
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+.progress-detail {
+  font-size: 0.78rem;
+  color: var(--text3);
+  margin-top: 6px;
+}
+.nav-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 28px 0;
+}
+.nav-buttons button {
+  width: 100%;
+  text-align: left;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.nav-buttons button:hover { border-color: #252a3e; }
+.nav-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.nav-label { flex: 1; }
+.nav-label strong {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.nav-label span { font-size: 0.85rem; color: var(--text2); font-weight: normal; }
+.nav-arrow { color: var(--text3); font-size: 1rem; }
+.char-section { margin-top: 24px; }
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+.char-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 6px;
+  background: var(--surface);
+  color: #252a3e;
+  transition: all 0.3s;
+}
+.char-cell.learned {
+  background: var(--gold-dim);
+  color: var(--gold);
+}
+
+/* ── Morse Visual ── */
+.morse-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 24px;
+}
+.morse-visual .word-gap { width: 18px; }
+.dit {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gold);
+  transition: opacity 0.15s;
+}
+.dah {
+  width: 42px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--gold);
+  transition: opacity 0.15s;
+}
+.morse-visual.dim .dit,
+.morse-visual.dim .dah { opacity: 0.2; }
+.morse-visual .dit.active,
+.morse-visual .dah.active { opacity: 1; box-shadow: 0 0 14px var(--gold); }
+
+/* ── Learn Screen ── */
+.lesson-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.lesson-header .lesson-num-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gold);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.lesson-header h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.lesson-header p { color: var(--text2); font-size: 0.9rem; }
+.char-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.char-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.char-card-letter {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 4rem;
+  font-weight: 700;
+  color: var(--gold);
+  width: 80px;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.char-card-info { flex: 1; }
+.char-card-morse-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.5rem;
+  color: var(--text2);
+  letter-spacing: 6px;
+  margin-bottom: 10px;
+}
+.char-card .play-btn {
+  background: var(--surface2);
+  color: var(--gold);
+  border: none;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+.char-card .play-btn:hover { background: var(--border); }
+
+/* ── Quiz (mini & full) ── */
+.quiz-area {
+  text-align: center;
+  padding: 30px 0;
+}
+.quiz-prompt {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.quiz-prompt.morse-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2rem;
+  letter-spacing: 6px;
+  color: var(--gold);
+}
+.quiz-instruction {
+  color: var(--text2);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+.quiz-input-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.quiz-input-row input {
+  width: 80px;
+  text-align: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.quiz-input-row.full-width input {
+  width: 100%;
+  max-width: 400px;
+  font-size: 1.2rem;
+}
+.quiz-score {
+  font-size: 0.9rem;
+  color: var(--text2);
+  margin-top: 16px;
+}
+.quiz-feedback {
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  margin: 16px 0;
+  font-size: 1rem;
+}
+.quiz-feedback.correct { background: rgba(52,211,153,0.15); color: var(--green); }
+.quiz-feedback.wrong { background: rgba(248,113,113,0.15); color: var(--red); }
+.letter-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+.letter-btn {
+  padding: 12px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.letter-btn:hover { background: var(--surface2); border-color: #252a3e; }
+
+/* ── Practice Screen ── */
+.mode-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+.mode-tab {
+  flex: 1;
+  padding: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: transparent;
+  color: var(--text3);
+  border-radius: 7px;
+}
+.mode-tab.active { background: var(--surface2); color: var(--text); }
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+.toggle {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle.on { background: var(--gold); border-color: var(--gold); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(20px); }
+.streak-display {
+  text-align: center;
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--text2);
+}
+.streak-display strong { color: var(--gold); font-size: 1.2rem; }
+.dit-dah-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 20px 0;
+}
+.dit-btn, .dah-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.3rem;
+  font-weight: 700;
+  padding: 18px 36px;
+  border-radius: var(--radius);
+}
+.dit-btn { background: var(--surface); color: var(--gold); border: 2px solid var(--border); }
+.dah-btn { background: var(--surface); color: var(--gold); border: 2px solid var(--border); min-width: 110px; }
+.dit-btn:hover, .dah-btn:hover { background: var(--surface2); border-color: #252a3e; }
+.morse-input-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem;
+  text-align: center;
+  min-height: 56px;
+  padding: 14px;
+  color: var(--gold);
+  letter-spacing: 10px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.action-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 16px 0;
+}
+
+/* ── Quiz Screen ── */
+.quiz-level-select {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
+}
+.quiz-level-btn {
+  padding: 18px 20px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: var(--radius);
+}
+.quiz-level-btn:hover { border-color: var(--gold-dark); }
+.quiz-level-btn strong {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.quiz-level-btn span { font-size: 0.85rem; color: var(--text2); }
+.quiz-level-btn:disabled { border-color: var(--border); }
+.quiz-message-display {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 20px 0;
+}
+
+/* ── Speed/Volume Controls ── */
+.controls-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0;
+  font-size: 0.8rem;
+  color: var(--text2);
+}
+.controls-row label { display: flex; align-items: center; gap: 6px; }
+.controls-row input[type="range"] {
+  width: 80px;
+  border: none;
+  padding: 0;
+  accent-color: var(--gold);
+}
+
+/* ── Results ── */
+.results-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 30px;
+  text-align: center;
+  margin: 20px 0;
+}
+.results-box h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.4rem;
+  margin-bottom: 12px;
+}
+.results-score {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+.results-detail {
+  color: var(--text2);
+  font-size: 0.9rem;
+  margin-top: 8px;
+}
+
+/* ── Confetti ── */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+.confetti-piece {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confettiFall 1.5s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── Shake animation ── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.shake { animation: shake 0.3s ease; }
+
+/* ── Flash ── */
+@keyframes flashGreen {
+  0% { background: rgba(52,211,153,0.3); }
+  100% { background: transparent; }
+}
+.flash-green { animation: flashGreen 0.5s ease; }
+
+/* ── Keyboard Hints ── */
+.kbd-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  justify-content: center;
+  margin-top: 24px;
+  padding: 12px;
+  font-size: 0.75rem;
+  color: var(--text3);
+}
+.kbd-hints kbd {
+  display: inline-block;
+  padding: 3px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  background: var(--surface2);
+  border-radius: 4px;
+  color: var(--text2);
+  margin: 0 2px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 400px) {
+  .quiz-prompt { font-size: 2.5rem; }
+  .char-card-letter { font-size: 2rem; width: 50px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ Dashboard ═══ -->
+  <div id="screen-dashboard" class="screen active">
+    <div class="dash-header">
+      <div class="morse-icon"><span class="dot"></span><span class="dash"></span></div>
+      <h1>Morse Trainer</h1>
+      <p class="dash-subtitle">Learn &middot; Practice &middot; Master</p>
+    </div>
+    <div class="hero-morse" id="hero-morse"></div>
+    <div class="progress-section">
+      <div class="progress-label">
+        <span class="section-label">Progress</span>
+        <span class="lesson-num" id="progress-text">Lesson 1 <span>/ 12</span></span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+      <div class="progress-detail" id="progress-chars">0 of 36 characters unlocked</div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-secondary" onclick="showLearn()">
+        <div class="nav-icon" style="background:linear-gradient(135deg,#1c1a10,#1a1812);color:var(--gold);">01</div>
+        <div class="nav-label"><strong>Learn</strong><span id="learn-subtitle">Start Lesson 1</span></div>
+        <span class="nav-arrow">&rarr;</span>
+      </button>
+      <button class="btn-secondary" onclick="showPractice()" id="btn-practice">
+        <div class="nav-icon" style="background:linear-gradient(135deg,#0d1325,#101630);color:var(--blue);">02</div>
+        <div class="nav-label"><strong>Practice</strong><span>Encode & decode</span></div>
+        <span class="nav-arrow">&rarr;</span>
+      </button>
+      <button class="btn-secondary" onclick="showQuizSelect()" id="btn-quiz">
+        <div class="nav-icon" style="background:linear-gradient(135deg,#0d1a15,#0e1c18);color:var(--teal);">03</div>
+        <div class="nav-label"><strong>Quiz</strong><span>Decode real messages</span></div>
+        <span class="nav-arrow">&rarr;</span>
+      </button>
+    </div>
+    <div class="char-section">
+      <div class="section-label">Characters</div>
+      <div class="char-grid" id="char-grid"></div>
+    </div>
+    <div class="controls-row" style="margin-top:24px;">
+      <label>Speed <input type="range" id="speed-slider" min="0.5" max="2" step="0.1" value="1"></label>
+      <label>Volume <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.7"></label>
+    </div>
+  </div>
+
+  <!-- ═══ Learn Screen ═══ -->
+  <div id="screen-learn" class="screen">
+    <button class="back-btn" onclick="showDashboard()">&larr; Back</button>
+    <div class="lesson-header">
+      <div class="lesson-num-label" id="learn-num-label">Lesson 1</div>
+      <h2 id="learn-title">The Basics</h2>
+      <p id="learn-desc">2 new characters to learn</p>
+    </div>
+    <div class="char-cards" id="learn-cards"></div>
+    <div style="text-align:center;">
+      <button class="btn-primary" onclick="startLessonQuiz()" id="start-quiz-btn">Take the Quiz</button>
+    </div>
+    <div class="kbd-hints">
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Play each character</span>
+      <span><kbd>Esc</kbd> Back</span>
+    </div>
+  </div>
+
+  <!-- ═══ Lesson Quiz ═══ -->
+  <div id="screen-lesson-quiz" class="screen">
+    <button class="back-btn" onclick="showLearn()">&larr; Back to Lesson</button>
+    <div class="quiz-area" id="lesson-quiz-area"></div>
+    <div class="kbd-hints">
+      <span><kbd>Space</kbd> Replay sound</span>
+      <span><kbd>Enter</kbd> Submit</span>
+      <span><kbd>Esc</kbd> Back</span>
+    </div>
+  </div>
+
+  <!-- ═══ Practice Screen ═══ -->
+  <div id="screen-practice" class="screen">
+    <button class="back-btn" onclick="showDashboard()">&larr; Back</button>
+    <h2 style="text-align:center;margin-bottom:16px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.5px;">Practice</h2>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-encode" onclick="setPracticeMode('encode')">Encode</button>
+      <button class="mode-tab" id="tab-decode" onclick="setPracticeMode('decode')">Decode</button>
+    </div>
+    <div class="toggle-row" id="audio-only-toggle-row">
+      <span>Audio only (harder)</span>
+      <div class="toggle" id="audio-only-toggle" onclick="toggleAudioOnly()"></div>
+    </div>
+    <div class="streak-display">Streak: <strong id="streak-count">0</strong></div>
+    <div id="practice-area"></div>
+    <div class="kbd-hints" id="practice-hints"></div>
+  </div>
+
+  <!-- ═══ Quiz Select ═══ -->
+  <div id="screen-quiz-select" class="screen">
+    <button class="back-btn" onclick="showDashboard()">&larr; Back</button>
+    <h2 style="text-align:center;margin-bottom:8px;font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-0.5px;">Quiz</h2>
+    <p style="text-align:center;color:var(--text2);font-size:0.9rem;margin-bottom:20px;">Decode morse code messages</p>
+    <div class="quiz-level-select">
+      <button class="quiz-level-btn" onclick="startQuiz('words')">
+        <strong>Words</strong>
+        <span>Decode individual words</span>
+      </button>
+      <button class="quiz-level-btn" onclick="startQuiz('phrases')" id="quiz-phrases-btn">
+        <strong>Phrases</strong>
+        <span>Decode short phrases (2-3 words)</span>
+      </button>
+      <button class="quiz-level-btn" onclick="startQuiz('messages')" id="quiz-messages-btn">
+        <strong>Messages</strong>
+        <span>Decode real morse messages</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ Quiz Play ═══ -->
+  <div id="screen-quiz" class="screen">
+    <button class="back-btn" onclick="showQuizSelect()">&larr; Back</button>
+    <div id="quiz-play-area"></div>
+    <div class="kbd-hints">
+      <span><kbd>Space</kbd> Replay sound</span>
+      <span><kbd>Enter</kbd> Submit</span>
+      <span><kbd>Esc</kbd> Back</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   MORSE DATA & LESSONS
+   ═══════════════════════════════════════════════ */
+const MORSE = {
+  'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....',
+  'I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.',
+  'Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-',
+  'Y':'-.--','Z':'--..','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....',
+  '6':'-....','7':'--...','8':'---..','9':'----.','0':'-----'
+};
+const REVERSE_MORSE = {};
+for (const [k,v] of Object.entries(MORSE)) REVERSE_MORSE[v] = k;
+
+const LESSONS = [
+  { chars: ['E','T'], name: 'The Basics' },
+  { chars: ['A','N'], name: 'Two Elements' },
+  { chars: ['I','M'], name: 'Pairs' },
+  { chars: ['S','O'], name: 'Triples' },
+  { chars: ['R','D'], name: 'Mixed Threes' },
+  { chars: ['H','U'], name: 'Four Elements' },
+  { chars: ['L','W'], name: 'More Fours' },
+  { chars: ['C','K','G'], name: 'Expanding' },
+  { chars: ['F','B','P','V'], name: 'Complex Codes' },
+  { chars: ['J','X','Q','Y','Z'], name: 'Full Alphabet' },
+  { chars: ['1','2','3','4','5'], name: 'Digits I' },
+  { chars: ['6','7','8','9','0'], name: 'Digits II' },
+];
+const QUIZ_ROUNDS = 10;
+
+const WORD_LIST = [
+  'the','and','for','are','not','set','ten','man','net','eat','met','tea','ant','tan',
+  'sit','tin','inn','aim','dim','miss','same','name','time','mine','some','done','more',
+  'rain','mind','main','tone','note','road','hand','sand','side','ride','home','most',
+  'them','then','this','that','east','west','send','made','into','item','hire','term',
+  'sos','test','morse','radio','start','train','storm','shine','stone','heart','dream',
+  'north','south','first','front','short','shirt','horse','house','moist','noise',
+  'one','two','nine','five','four','three','seven','eight','six','zero',
+];
+
+const PHRASES = [
+  'sos sos sos','test test','send more','no more','the end','on time',
+  'start here','the morse','is this it','sit down','hit me',
+  'east side','in the rain','on the road','at home','do it',
+  'not done','to the north','in front','send it','set time',
+  'main road','short term','first one','mine is this','ride east',
+];
+
+const MESSAGES = [
+  'sos we need aid','storm is near','send more men','train on time',
+  'mission done','headed north','the front is here','no more rain',
+  'time to start','send this home','first in line','test one two three',
+  'east side is done','the end is near','start the morse test',
+];
+
+/* ═══════════════════════════════════════════════
+   STATE & PERSISTENCE
+   ═══════════════════════════════════════════════ */
+let state = loadState();
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('morseTrainer'));
+    if (s && typeof s.currentLesson === 'number') return s;
+  } catch(e) {}
+  return { currentLesson: 0, stats: {}, quizHighScores: {} };
+}
+function saveState() {
+  try { localStorage.setItem('morseTrainer', JSON.stringify(state)); } catch(e) {}
+}
+function getLearnedChars() {
+  const chars = [];
+  for (let i = 0; i <= state.currentLesson && i < LESSONS.length; i++) {
+    chars.push(...LESSONS[i].chars);
+  }
+  return chars;
+}
+function getAllLearnedChars() {
+  const chars = [];
+  for (let i = 0; i < state.currentLesson && i < LESSONS.length; i++) {
+    chars.push(...LESSONS[i].chars);
+  }
+  return chars;
+}
+function recordStat(char, correct) {
+  if (!state.stats[char]) state.stats[char] = { correct: 0, total: 0 };
+  state.stats[char].total++;
+  if (correct) state.stats[char].correct++;
+  saveState();
+}
+
+/* ═══════════════════════════════════════════════
+   AUDIO ENGINE
+   ═══════════════════════════════════════════════ */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function getSpeed() { return parseFloat(document.getElementById('speed-slider').value) || 1; }
+function getVolume() { return parseFloat(document.getElementById('volume-slider').value) || 0.7; }
+
+function playMorseAudio(pattern, onElement) {
+  ensureAudio();
+  const speed = getSpeed();
+  const vol = getVolume();
+  const dit = 0.06 / speed;
+  const dah = 0.18 / speed;
+  const gap = 0.06 / speed;
+  const charGap = 0.18 / speed;
+  const wordGap = 0.42 / speed;
+  const freq = 600;
+  const ramp = 0.005;
+
+  let t = audioCtx.currentTime + 0.05;
+  let elemIdx = 0;
+
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === '.' || ch === '-') {
+      const dur = ch === '.' ? dit : dah;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(vol, t + ramp);
+      gain.gain.setValueAtTime(vol, t + dur - ramp);
+      gain.gain.linearRampToValueAtTime(0, t + dur);
+      osc.start(t);
+      osc.stop(t + dur);
+      if (onElement) {
+        const idx = elemIdx;
+        const startT = t;
+        const endT = t + dur;
+        scheduleHighlight(onElement, idx, (startT - audioCtx.currentTime) * 1000, dur * 1000);
+      }
+      elemIdx++;
+      t += dur + gap;
+    } else if (ch === ' ') {
+      // check for word gap (triple space in pattern) vs char gap
+      if (pattern[i+1] === ' ' && pattern[i+2] === ' ') {
+        t += wordGap - gap;
+        i += 2;
+      } else {
+        t += charGap - gap;
+      }
+    }
+  }
+  return (t - audioCtx.currentTime) * 1000;
+}
+
+function scheduleHighlight(container, idx, delayMs, durMs) {
+  setTimeout(() => {
+    const elems = container.querySelectorAll('.dit, .dah');
+    if (elems[idx]) {
+      elems[idx].classList.add('active');
+      setTimeout(() => elems[idx].classList.remove('active'), durMs);
+    }
+  }, Math.max(0, delayMs));
+}
+
+function textToMorsePattern(text) {
+  return text.toUpperCase().split('').map(ch => {
+    if (ch === ' ') return '   ';
+    return MORSE[ch] || '';
+  }).join(' ');
+}
+
+/* ═══════════════════════════════════════════════
+   VISUAL RENDERER
+   ═══════════════════════════════════════════════ */
+function renderMorse(container, pattern, dimmed) {
+  container.innerHTML = '';
+  container.className = 'morse-visual' + (dimmed ? ' dim' : '');
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === '.') {
+      const d = document.createElement('span');
+      d.className = 'dit';
+      container.appendChild(d);
+    } else if (ch === '-') {
+      const d = document.createElement('span');
+      d.className = 'dah';
+      container.appendChild(d);
+    } else if (ch === ' ') {
+      if (pattern[i+1] === ' ' && pattern[i+2] === ' ') {
+        const g = document.createElement('span');
+        g.className = 'word-gap';
+        container.appendChild(g);
+        i += 2;
+      } else {
+        const g = document.createElement('span');
+        g.style.width = '8px';
+        container.appendChild(g);
+      }
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   SCREEN MANAGEMENT
+   ═══════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function showDashboard() {
+  showScreen('dashboard');
+  updateDashboard();
+}
+
+function updateDashboard() {
+  const lesson = state.currentLesson;
+  const allChars = getAllLearnedChars();
+  const totalChars = LESSONS.reduce((s,l) => s + l.chars.length, 0);
+  const done = lesson >= LESSONS.length;
+
+  document.getElementById('progress-text').innerHTML =
+    done ? 'Complete!' : `Lesson ${lesson + 1} <span>/ ${LESSONS.length}</span>`;
+  document.getElementById('progress-chars').textContent =
+    `${allChars.length} of ${totalChars} characters unlocked`;
+  document.getElementById('progress-fill').style.width =
+    (allChars.length / totalChars * 100) + '%';
+
+  document.getElementById('learn-subtitle').textContent =
+    done ? 'All complete!' : `Lesson ${lesson + 1}: ${LESSONS[lesson].name}`;
+
+  const canPractice = allChars.length > 0;
+  document.getElementById('btn-practice').disabled = !canPractice;
+  document.getElementById('btn-quiz').disabled = !canPractice;
+
+  // Character grid
+  const grid = document.getElementById('char-grid');
+  grid.innerHTML = '';
+  const allLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('');
+  for (const ch of allLetters) {
+    const cell = document.createElement('div');
+    cell.className = 'char-cell' + (allChars.includes(ch) ? ' learned' : '');
+    cell.textContent = ch;
+    grid.appendChild(cell);
+  }
+
+  // Hero morse animation
+  animateHeroMorse();
+}
+
+function animateHeroMorse() {
+  const container = document.getElementById('hero-morse');
+  const pattern = textToMorsePattern('HELLO');
+  renderMorse(container, pattern, true);
+  playMorseAudio(pattern, container);
+}
+
+/* ═══════════════════════════════════════════════
+   LEARN SCREEN
+   ═══════════════════════════════════════════════ */
+function showLearn() {
+  if (state.currentLesson >= LESSONS.length) {
+    showDashboard();
+    return;
+  }
+  showScreen('learn');
+  const lesson = LESSONS[state.currentLesson];
+  document.getElementById('learn-num-label').textContent = `Lesson ${state.currentLesson + 1}`;
+  document.getElementById('learn-title').textContent = lesson.name;
+  document.getElementById('learn-desc').textContent =
+    `${lesson.chars.length} new character${lesson.chars.length > 1 ? 's' : ''} to learn`;
+
+  const cards = document.getElementById('learn-cards');
+  cards.innerHTML = '';
+  for (const ch of lesson.chars) {
+    const card = document.createElement('div');
+    card.className = 'char-card';
+    const morsePattern = MORSE[ch];
+    card.innerHTML = `
+      <div class="char-card-letter">${ch}</div>
+      <div class="char-card-info">
+        <div class="char-card-morse-text">${morsePattern}</div>
+        <div class="morse-visual" id="learn-vis-${ch}"></div>
+        <button class="play-btn" onclick="playCharSound('${ch}')">&#9654; Play</button>
+      </div>
+    `;
+    cards.appendChild(card);
+    renderMorse(card.querySelector('.morse-visual'), morsePattern, false);
+  }
+}
+
+function playCharSound(ch) {
+  ensureAudio();
+  const pattern = MORSE[ch];
+  const vis = document.getElementById('learn-vis-' + ch);
+  if (vis) {
+    renderMorse(vis, pattern, true);
+    playMorseAudio(pattern, vis);
+  } else {
+    playMorseAudio(pattern, null);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   LESSON QUIZ
+   ═══════════════════════════════════════════════ */
+let lessonQuizState = {};
+let answerLocked = false;
+
+function startLessonQuiz() {
+  showScreen('lesson-quiz');
+  const currentChars = LESSONS[state.currentLesson].chars;
+  const pool = [...getLearnedChars()];
+  // build rounds: mix of new chars + review
+  const rounds = [];
+  // ensure each new char appears at least twice
+  for (const ch of currentChars) { rounds.push(ch); rounds.push(ch); }
+  // fill remaining from pool
+  while (rounds.length < QUIZ_ROUNDS) {
+    rounds.push(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  // shuffle
+  for (let i = rounds.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rounds[i], rounds[j]] = [rounds[j], rounds[i]];
+  }
+  lessonQuizState = { rounds: rounds.slice(0, QUIZ_ROUNDS), current: 0, correct: 0, mistakes: 0 };
+  showLessonQuizRound();
+}
+
+function showLessonQuizRound() {
+  answerLocked = false;
+  const qs = lessonQuizState;
+  const area = document.getElementById('lesson-quiz-area');
+  if (qs.current >= qs.rounds.length) {
+    showLessonQuizResults();
+    return;
+  }
+  const ch = qs.rounds[qs.current];
+  const pattern = MORSE[ch];
+  area.innerHTML = `
+    <div class="quiz-score">Round ${qs.current + 1} of ${qs.rounds.length} &mdash; ${qs.mistakes} mistake${qs.mistakes !== 1 ? 's' : ''}</div>
+    <div class="quiz-instruction">What letter is this?</div>
+    <div class="morse-visual" id="lq-visual"></div>
+    <div style="margin:16px 0;">
+      <button class="btn-secondary btn-small" onclick="playLessonQuizAudio()">&#9654; Play Sound</button>
+    </div>
+    <div class="quiz-input-row">
+      <input type="text" maxlength="1" id="lq-input" autocomplete="off" autofocus>
+    </div>
+    <button class="btn-primary" onclick="submitLessonQuizAnswer()" id="lq-submit">Submit</button>
+    <div id="lq-feedback"></div>
+  `;
+  renderMorse(document.getElementById('lq-visual'), pattern, false);
+  playMorseAudio(pattern, document.getElementById('lq-visual'));
+  const input = document.getElementById('lq-input');
+  input.focus();
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitLessonQuizAnswer(); });
+}
+
+function playLessonQuizAudio() {
+  const ch = lessonQuizState.rounds[lessonQuizState.current];
+  const vis = document.getElementById('lq-visual');
+  renderMorse(vis, MORSE[ch], true);
+  playMorseAudio(MORSE[ch], vis);
+}
+
+function submitLessonQuizAnswer() {
+  if (answerLocked) return;
+  const qs = lessonQuizState;
+  const ch = qs.rounds[qs.current];
+  const input = document.getElementById('lq-input');
+  const answer = input.value.trim().toUpperCase();
+  const fb = document.getElementById('lq-feedback');
+  if (!answer) return;
+  answerLocked = true;
+  input.disabled = true;
+
+  const correct = answer === ch;
+  recordStat(ch, correct);
+  if (correct) {
+    qs.correct++;
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = 'Correct!';
+    setTimeout(() => { qs.current++; showLessonQuizRound(); }, 600);
+  } else {
+    qs.mistakes++;
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `Wrong — it was <strong>${ch}</strong> (${MORSE[ch]})`;
+    playMorseAudio(MORSE[ch], null);
+    input.value = '';
+    input.parentElement.classList.add('shake');
+    setTimeout(() => input.parentElement.classList.remove('shake'), 300);
+    // re-add this char later
+    qs.rounds.push(ch);
+    setTimeout(() => { qs.current++; showLessonQuizRound(); }, 1500);
+  }
+}
+
+function showLessonQuizResults() {
+  const qs = lessonQuizState;
+  const area = document.getElementById('lesson-quiz-area');
+  const passed = qs.mistakes === 0;
+  if (passed) {
+    area.innerHTML = `
+      <div class="results-box">
+        <h3>Perfect Score!</h3>
+        <div class="results-score">${qs.rounds.length}/${qs.rounds.length}</div>
+        <div class="results-detail">No mistakes — Lesson ${state.currentLesson + 1} complete!</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn-primary" onclick="advanceLesson()">Continue</button>
+      </div>
+    `;
+    fireConfetti();
+  } else {
+    area.innerHTML = `
+      <div class="results-box">
+        <h3>Not Quite</h3>
+        <div class="results-score" style="color:var(--red);">${qs.mistakes} mistake${qs.mistakes !== 1 ? 's' : ''}</div>
+        <div class="results-detail">You need a perfect score (0 mistakes) to advance. Review the characters and try again!</div>
+      </div>
+      <div style="text-align:center;display:flex;gap:12px;justify-content:center;">
+        <button class="btn-secondary" onclick="showLearn()">Review Lesson</button>
+        <button class="btn-primary" onclick="startLessonQuiz()">Try Again</button>
+      </div>
+    `;
+  }
+}
+
+function advanceLesson() {
+  state.currentLesson++;
+  saveState();
+  showDashboard();
+}
+
+/* ═══════════════════════════════════════════════
+   CONFETTI
+   ═══════════════════════════════════════════════ */
+function fireConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#e2c87e','#34d399','#4a6fa5','#c9a84c','#f0ece2','#3d8b6e'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.top = '-10px';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 0.5 + 's';
+    piece.style.animationDuration = (1 + Math.random()) + 's';
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.remove(), 2500);
+}
+
+/* ═══════════════════════════════════════════════
+   PRACTICE MODE
+   ═══════════════════════════════════════════════ */
+let practiceMode = 'encode';
+let practiceAudioOnly = false;
+let practiceStreak = 0;
+let practiceCurrentChar = '';
+let practiceInput = '';
+
+function showPractice() {
+  const learned = getAllLearnedChars();
+  if (learned.length === 0) return;
+  showScreen('practice');
+  practiceStreak = 0;
+  document.getElementById('streak-count').textContent = '0';
+  setPracticeMode('encode');
+}
+
+function setPracticeMode(mode) {
+  practiceMode = mode;
+  document.getElementById('tab-encode').className = 'mode-tab' + (mode === 'encode' ? ' active' : '');
+  document.getElementById('tab-decode').className = 'mode-tab' + (mode === 'decode' ? ' active' : '');
+  document.getElementById('audio-only-toggle-row').style.display = mode === 'decode' ? 'flex' : 'none';
+  document.getElementById('practice-hints').innerHTML = mode === 'encode'
+    ? '<span><kbd>.</kbd> Dit</span><span><kbd>-</kbd> Dah</span><span><kbd>Backspace</kbd> Undo</span><span><kbd>Enter</kbd> Submit</span><span><kbd>Space</kbd> Replay</span><span><kbd>Esc</kbd> Back</span>'
+    : '<span><kbd>A</kbd>-<kbd>Z</kbd> Pick letter</span><span><kbd>Space</kbd> Replay</span><span><kbd>Esc</kbd> Back</span>';
+  newPracticeRound();
+}
+
+function toggleAudioOnly() {
+  practiceAudioOnly = !practiceAudioOnly;
+  document.getElementById('audio-only-toggle').className = 'toggle' + (practiceAudioOnly ? ' on' : '');
+  newPracticeRound();
+}
+
+function pickWeightedChar() {
+  const learned = getAllLearnedChars();
+  if (learned.length === 0) return 'E';
+  const weights = learned.map(ch => {
+    const s = state.stats[ch];
+    if (!s || s.total === 0) return 2;
+    return 1 + ((s.total - s.correct) / s.total) * 3;
+  });
+  const total = weights.reduce((a,b) => a+b, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < learned.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return learned[i];
+  }
+  return learned[learned.length - 1];
+}
+
+function newPracticeRound() {
+  answerLocked = false;
+  practiceInput = '';
+  practiceCurrentChar = pickWeightedChar();
+  const area = document.getElementById('practice-area');
+
+  if (practiceMode === 'encode') {
+    area.innerHTML = `
+      <div class="quiz-area">
+        <div class="quiz-instruction">Encode this letter in morse</div>
+        <div class="quiz-prompt">${practiceCurrentChar}</div>
+        <div class="morse-input-display" id="prac-input-display">&nbsp;</div>
+        <div class="dit-dah-buttons">
+          <button class="dit-btn" onclick="practiceAddSymbol('.')">.</button>
+          <button class="dah-btn" onclick="practiceAddSymbol('-')">&#8212;</button>
+        </div>
+        <div class="action-row">
+          <button class="btn-secondary btn-small" onclick="practiceInput='';updatePracticeDisplay()">Clear</button>
+          <button class="btn-primary btn-small" onclick="submitPracticeEncode()">Submit</button>
+        </div>
+        <div id="prac-feedback"></div>
+      </div>
+    `;
+  } else {
+    const pattern = MORSE[practiceCurrentChar];
+    const showVisual = !practiceAudioOnly;
+    area.innerHTML = `
+      <div class="quiz-area">
+        <div class="quiz-instruction">What letter is this?</div>
+        ${showVisual ? `<div class="morse-visual" id="prac-visual"></div>` : '<div style="font-size:1.2rem;color:var(--text2);margin:20px 0;">Listen carefully...</div>'}
+        <div style="margin:16px 0;">
+          <button class="btn-secondary btn-small" onclick="playPracticeAudio()">&#9654; Play Sound</button>
+        </div>
+        <div class="letter-buttons" id="prac-letter-btns"></div>
+        <div id="prac-feedback"></div>
+      </div>
+    `;
+    if (showVisual) {
+      renderMorse(document.getElementById('prac-visual'), pattern, false);
+    }
+    playPracticeAudio();
+    // letter buttons
+    const learned = getAllLearnedChars();
+    const btnsContainer = document.getElementById('prac-letter-btns');
+    const sorted = [...learned].sort();
+    for (const ch of sorted) {
+      const btn = document.createElement('button');
+      btn.className = 'letter-btn';
+      btn.textContent = ch;
+      btn.onclick = () => submitPracticeDecode(ch);
+      btnsContainer.appendChild(btn);
+    }
+  }
+  document.getElementById('streak-count').textContent = practiceStreak;
+}
+
+function practiceAddSymbol(sym) {
+  practiceInput += sym;
+  updatePracticeDisplay();
+}
+
+function updatePracticeDisplay() {
+  const disp = document.getElementById('prac-input-display');
+  if (disp) disp.textContent = practiceInput || '\u00A0';
+}
+
+function submitPracticeEncode() {
+  if (answerLocked) return;
+  answerLocked = true;
+  const correct = practiceInput === MORSE[practiceCurrentChar];
+  const fb = document.getElementById('prac-feedback');
+  recordStat(practiceCurrentChar, correct);
+  if (correct) {
+    practiceStreak++;
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = 'Correct!';
+    playMorseAudio(MORSE[practiceCurrentChar], null);
+    setTimeout(newPracticeRound, 800);
+  } else {
+    practiceStreak = 0;
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `Wrong — ${practiceCurrentChar} is <strong>${MORSE[practiceCurrentChar]}</strong>`;
+    playMorseAudio(MORSE[practiceCurrentChar], null);
+    setTimeout(newPracticeRound, 1800);
+  }
+  document.getElementById('streak-count').textContent = practiceStreak;
+}
+
+function submitPracticeDecode(answer) {
+  if (answerLocked) return;
+  answerLocked = true;
+  const correct = answer === practiceCurrentChar;
+  const fb = document.getElementById('prac-feedback');
+  recordStat(practiceCurrentChar, correct);
+  if (correct) {
+    practiceStreak++;
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = 'Correct!';
+    setTimeout(newPracticeRound, 800);
+  } else {
+    practiceStreak = 0;
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `Wrong — it was <strong>${practiceCurrentChar}</strong> (${MORSE[practiceCurrentChar]})`;
+    playMorseAudio(MORSE[practiceCurrentChar], null);
+    setTimeout(newPracticeRound, 1800);
+  }
+  document.getElementById('streak-count').textContent = practiceStreak;
+}
+
+function playPracticeAudio() {
+  const pattern = MORSE[practiceCurrentChar];
+  const vis = document.getElementById('prac-visual');
+  if (vis) {
+    renderMorse(vis, pattern, true);
+    playMorseAudio(pattern, vis);
+  } else {
+    playMorseAudio(pattern, null);
+  }
+}
+
+// Global keyboard shortcuts
+document.addEventListener('keydown', e => {
+  const active = id => document.getElementById('screen-' + id).classList.contains('active');
+  const tag = (e.target || {}).tagName;
+  const inInput = tag === 'INPUT' || tag === 'TEXTAREA';
+
+  // Space = replay sound on any screen (unless typing in an input)
+  if (e.key === ' ' && !inInput) {
+    e.preventDefault();
+    if (active('lesson-quiz')) playLessonQuizAudio();
+    if (active('practice')) playPracticeAudio();
+    if (active('quiz')) playQuizAudio();
+    return;
+  }
+
+  // Learn screen: number keys to play individual chars
+  if (active('learn')) {
+    const lesson = LESSONS[state.currentLesson];
+    if (lesson) {
+      const idx = parseInt(e.key) - 1;
+      if (idx >= 0 && idx < lesson.chars.length) {
+        e.preventDefault();
+        playCharSound(lesson.chars[idx]);
+      }
+    }
+  }
+
+  // Lesson quiz
+  if (active('lesson-quiz') && !inInput && !answerLocked) {
+    if (/^[a-zA-Z0-9]$/.test(e.key)) {
+      const input = document.getElementById('lq-input');
+      if (input) { input.focus(); input.value = e.key; }
+    }
+  }
+
+  // Practice encode
+  if (active('practice') && practiceMode === 'encode' && !answerLocked) {
+    if (e.key === '.') { e.preventDefault(); practiceAddSymbol('.'); }
+    if (e.key === '-') { e.preventDefault(); practiceAddSymbol('-'); }
+    if (e.key === 'Enter') { e.preventDefault(); submitPracticeEncode(); }
+    if (e.key === 'Backspace') { e.preventDefault(); practiceInput = practiceInput.slice(0,-1); updatePracticeDisplay(); }
+  }
+
+  // Practice decode: letter keys pick the answer
+  if (active('practice') && practiceMode === 'decode' && !inInput && !answerLocked) {
+    const k = e.key.toUpperCase();
+    if (getAllLearnedChars().includes(k)) {
+      e.preventDefault();
+      submitPracticeDecode(k);
+    }
+  }
+
+  // Escape = go back
+  if (e.key === 'Escape') {
+    if (active('lesson-quiz')) showLearn();
+    else if (active('learn')) showDashboard();
+    else if (active('practice')) showDashboard();
+    else if (active('quiz')) showQuizSelect();
+    else if (active('quiz-select')) showDashboard();
+  }
+});
+
+/* ═══════════════════════════════════════════════
+   QUIZ MODE
+   ═══════════════════════════════════════════════ */
+let quizState = {};
+
+function showQuizSelect() {
+  const learned = getAllLearnedChars();
+  if (learned.length === 0) return;
+  showScreen('quiz-select');
+  // disable phrase/message if not enough chars
+  document.getElementById('quiz-phrases-btn').disabled = learned.length < 6;
+  document.getElementById('quiz-messages-btn').disabled = learned.length < 10;
+}
+
+function filterByLearned(words) {
+  const learned = new Set(getAllLearnedChars());
+  return words.filter(w =>
+    w.toUpperCase().split('').every(ch => ch === ' ' || learned.has(ch))
+  );
+}
+
+function startQuiz(level) {
+  showScreen('quiz');
+  let pool;
+  if (level === 'words') pool = filterByLearned(WORD_LIST);
+  else if (level === 'phrases') pool = filterByLearned(PHRASES);
+  else pool = filterByLearned(MESSAGES);
+
+  if (pool.length === 0) {
+    document.getElementById('quiz-play-area').innerHTML = `
+      <div class="results-box">
+        <h3>Not enough characters</h3>
+        <div class="results-detail">Learn more characters to unlock ${level} at this level.</div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn-secondary" onclick="showQuizSelect()">Back</button>
+      </div>
+    `;
+    return;
+  }
+
+  // pick 5 random items
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const items = shuffled.slice(0, 5);
+  quizState = { level, items, current: 0, totalCorrect: 0, totalChars: 0, startTime: Date.now() };
+  showQuizRound();
+}
+
+function showQuizRound() {
+  answerLocked = false;
+  const qs = quizState;
+  const area = document.getElementById('quiz-play-area');
+  if (qs.current >= qs.items.length) {
+    showQuizResults();
+    return;
+  }
+  const text = qs.items[qs.current];
+  const pattern = textToMorsePattern(text);
+  area.innerHTML = `
+    <div class="quiz-score">Message ${qs.current + 1} of ${qs.items.length}</div>
+    <div class="quiz-message-display">
+      <div class="morse-visual" id="quiz-visual"></div>
+      <div style="margin-top:12px;text-align:center;">
+        <button class="btn-secondary btn-small" onclick="playQuizAudio()">&#9654; Play Sound</button>
+      </div>
+    </div>
+    <div class="quiz-input-row full-width">
+      <input type="text" id="quiz-input" placeholder="Type your answer..." autocomplete="off" autofocus>
+    </div>
+    <div style="text-align:center;">
+      <button class="btn-primary" onclick="submitQuizAnswer()">Submit</button>
+    </div>
+    <div id="quiz-feedback"></div>
+  `;
+  renderMorse(document.getElementById('quiz-visual'), pattern, false);
+  playMorseAudio(pattern, document.getElementById('quiz-visual'));
+  const input = document.getElementById('quiz-input');
+  input.focus();
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitQuizAnswer(); });
+}
+
+function playQuizAudio() {
+  const text = quizState.items[quizState.current];
+  const pattern = textToMorsePattern(text);
+  const vis = document.getElementById('quiz-visual');
+  renderMorse(vis, pattern, true);
+  playMorseAudio(pattern, vis);
+}
+
+function submitQuizAnswer() {
+  if (answerLocked) return;
+  const qs = quizState;
+  const text = qs.items[qs.current].toUpperCase();
+  const input = document.getElementById('quiz-input');
+  const answer = input.value.trim().toUpperCase();
+  const fb = document.getElementById('quiz-feedback');
+  if (!answer) return;
+  answerLocked = true;
+  input.disabled = true;
+
+  // count correct chars
+  let correct = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (answer[i] === text[i]) correct++;
+  }
+  qs.totalCorrect += correct;
+  qs.totalChars += text.replace(/ /g,'').length;
+
+  if (answer === text) {
+    fb.className = 'quiz-feedback correct';
+    fb.textContent = 'Perfect!';
+  } else {
+    fb.className = 'quiz-feedback wrong';
+    fb.innerHTML = `Answer: <strong>${text}</strong>`;
+  }
+  setTimeout(() => { qs.current++; showQuizRound(); }, 2000);
+}
+
+function showQuizResults() {
+  const qs = quizState;
+  const area = document.getElementById('quiz-play-area');
+  const elapsed = ((Date.now() - qs.startTime) / 1000).toFixed(1);
+  const pct = qs.totalChars > 0 ? Math.round(qs.totalCorrect / qs.totalChars * 100) : 0;
+
+  // save high score
+  const key = qs.level;
+  if (!state.quizHighScores[key] || pct > state.quizHighScores[key]) {
+    state.quizHighScores[key] = pct;
+    saveState();
+  }
+
+  area.innerHTML = `
+    <div class="results-box">
+      <h3>Quiz Complete</h3>
+      <div class="results-score">${pct}%</div>
+      <div class="results-detail">
+        ${qs.totalCorrect} of ${qs.totalChars} characters correct<br>
+        Time: ${elapsed}s
+        ${state.quizHighScores[key] === pct ? '<br>New high score!' : ''}
+      </div>
+    </div>
+    <div style="text-align:center;display:flex;gap:12px;justify-content:center;">
+      <button class="btn-secondary" onclick="showQuizSelect()">Back</button>
+      <button class="btn-primary" onclick="startQuiz('${qs.level}')">Try Again</button>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════ */
+updateDashboard();
+</script>
+</body>
+</html>
